@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fisheries Stock Assessment — Interactive Learning Lab</title>
+<style>
+:root{--navy:#102b3f;--blue:#176b87;--teal:#20a39e;--sea:#e9f5f6;--ink:#183042;--muted:#617786;--gold:#f4b942;--red:#c94c4c;--green:#25855a;--line:#d8e5e9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#f3f7f8;color:var(--ink);line-height:1.5}
+header{background:linear-gradient(120deg,#102b3f,#176b87 65%,#20a39e);color:white;padding:30px max(20px,calc((100% - 1180px)/2)) 26px}
+.kicker{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;opacity:.8}
+header h1{margin:7px 0 8px;font-size:clamp(27px,4vw,40px);line-height:1.12}
+header p{margin:0;max-width:780px;color:#e1f1f3}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 50px}
+.notice{background:#fff8e7;border:1px solid #f2d58d;border-left:5px solid var(--gold);padding:12px 15px;border-radius:10px;margin-bottom:18px;color:#664c13;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.tab{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:9px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #18304208}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}
+.card h2,.card h3{margin:0 0 8px;color:var(--navy)}.card h2{font-size:19px}.card h3{font-size:16px}
+.sub{font-size:12px;color:var(--muted);margin:0 0 13px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#f4f9fa;border:1px solid #e0ecef;border-radius:10px;padding:13px}
+.metric small{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.metric strong{display:block;font-size:24px;color:var(--navy);margin-top:3px}
+.metric em{font-style:normal;color:var(--muted);font-size:11px}
+label{font-size:13px;font-weight:700;display:block;margin:11px 0 5px}
+input[type=number],select{width:100%;border:1px solid #cbdce1;border-radius:8px;padding:9px 10px;font:inherit;color:var(--ink);background:white}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.range-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+button.action{background:var(--blue);color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;margin-top:12px}
+button.secondary{background:#e8f2f4;color:var(--navy)}
+button:hover,.tab:hover{filter:brightness(.96)}
+canvas{width:100%;height:260px;display:block}
+.chart-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:5px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.formula{background:#f1f7f8;border-radius:8px;padding:10px 12px;font-family:Georgia,serif;font-size:16px;margin:10px 0}
+.status{padding:10px 12px;border-radius:9px;font-weight:700;font-size:13px;margin-top:10px}
+.status.good{background:#e7f5ed;color:#17633e}.status.warn{background:#fff4df;color:#80530a}.status.bad{background:#fceaea;color:#8c3030}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfdfd}
+.step b{display:block;color:var(--blue);font-size:12px;margin-bottom:4px}
+.step span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.pill{display:inline-block;background:#e7f2f4;color:#176b87;border-radius:30px;padding:3px 8px;font-size:11px;font-weight:800}
+.bar-wrap{height:12px;background:#e8eff1;border-radius:20px;overflow:hidden}.bar{height:100%;background:var(--teal);border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:800px){.span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 12}.metrics{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:450px){.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:20px}.steps{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">Interactive learning lab · fisheries science</div>
+ <h1>Fisheries Stock Assessment</h1>
+ <p>Explore how fisheries scientists use catch, effort, population size structure and biological reference points to evaluate the condition of a fish stock.</p>
+</header>
+<main class="wrap">
+ <div class="notice"><b>Learning simulation:</b> All values and the example stock are hypothetical. This page demonstrates simplified assessment ideas; it is not a real assessment and should not be used to set fishing regulations.</div>
+ <nav class="tabs" aria-label="Assessment modules">
+  <button class="tab active" data-tab="overview">1. Overview</button>
+  <button class="tab" data-tab="production">2. Biomass model</button>
+  <button class="tab" data-tab="length">3. Length-based indicators</button>
+  <button class="tab" data-tab="reference">4. Reference points</button>
+ </nav>
+
+ <section id="overview" class="panel active">
+  <div class="grid">
+   <div class="card span-12">
+    <h2>What is fisheries stock assessment?</h2>
+    <p>A stock assessment is the process of combining fisheries and biological information to estimate the status of an exploited population and understand how fishing affects it.</p>
+    <div class="steps">
+     <div class="step"><b>01 · DATA</b><span>Catch, fishing effort, size/age composition, growth, mortality and maturity.</span></div>
+     <div class="step"><b>02 · ANALYSIS</b><span>Estimate abundance, biomass, fishing mortality and population productivity.</span></div>
+     <div class="step"><b>03 · STATUS</b><span>Compare estimated stock conditions with reference points.</span></div>
+     <div class="step"><b>04 · ADVICE</b><span>Consider harvest limits, size limits, closures and monitoring.</span></div>
+    </div>
+   </div>
+   <div class="card span-7">
+    <h2>Typical assessment data</h2><p class="sub">Select a data type to see what it tells the scientist.</p>
+    <label for="dataType">Data type</label>
+    <select id="dataType">
+     <option value="catch">Catch (landings)</option><option value="effort">Fishing effort</option><option value="length">Length-frequency data</option><option value="biology">Biological parameters</option><option value="cpue">Catch per unit effort (CPUE)</option>
+    </select>
+    <div id="dataExplanation" class="formula">Catch is the amount of fish removed by fishing over a period. It is often reported by species, gear, area and time.</div>
+   </div>
+   <div class="card span-5">
+    <h2>Core assessment questions</h2>
+    <ul>
+     <li>How much biomass is in the stock?</li><li>Is fishing mortality sustainable?</li><li>Are enough mature fish left to reproduce?</li><li>Are juveniles being caught before they grow?</li>
+    </ul>
+   </div>
+   <div class="card span-12">
+    <h2>Conceptual pathway</h2>
+    <div class="formula">Fishery data + biological information → population model → stock status → management advice</div>
+    <p class="sub">No single indicator gives the whole picture. Reliable advice depends on data quality, model assumptions and uncertainty.</p>
+   </div>
+  </div>
+ </section>
+
+ <section id="production" class="panel">
+  <div class="grid">
+   <div class="card span-4">
+    <h2>Simple biomass model</h2><p class="sub">Change the assumptions and observe how biomass responds to harvest.</p>
+    <label for="r">Intrinsic growth rate (r): <span id="rVal">0.60</span> yr⁻¹</label><input id="r" type="range" min=".1" max="1.2" step=".05" value=".6">
+    <label for="k">Unfished carrying capacity (K): <span id="kVal">1,000</span> tonnes</label><input id="k" type="range" min="300" max="2000" step="50" value="1000">
+    <label for="catch">Annual catch: <span id="catchVal">180</span> tonnes</label><input id="catch" type="range" min="0" max="450" step="5" value="180">
+    <label for="initial">Starting biomass: <span id="initialVal">800</span> tonnes</label><input id="initial" type="range" min="100" max="2000" step="50" value="800">
+    <button class="action" id="runModel">Run simulation</button>
+    <button class="action secondary" id="resetModel">Reset values</button>
+   </div>
+   <div class="card span-8">
+    <h2>Projected biomass over 20 years</h2><p class="sub">Simplified discrete-time Schaefer surplus-production model.</p>
+    <canvas id="biomassChart" width="850" height="300" aria-label="Projected biomass chart"></canvas>
+    <div class="chart-legend"><span><i class="dot" style="background:#20a39e"></i>Biomass</span><span><i class="dot" style="background:#f4b942"></i>BMSY = K/2</span></div>
+    <div id="modelStatus" class="status warn">Adjust the controls and run the model.</div>
+   </div>
+   <div class="card span-12">
+    <h2>Model equation</h2>
+    <div class="formula">B<sub>t+1</sub> = B<sub>t</sub> + rB<sub>t</sub>(1 − B<sub>t</sub>/K) − C<sub>t</sub></div>
+    <p class="sub"><b>B</b> = biomass; <b>r</b> = intrinsic population growth rate; <b>K</b> = carrying capacity; <b>C</b> = catch. In this simplified model, maximum sustainable yield (MSY) occurs at B = K/2 and MSY = rK/4 under the model's assumptions.</p>
+   </div>
+  </div>
+ </section>
+
+ <section id="length" class="panel">
+  <div class="grid">
+   <div class="card span-5">
+    <h2>Length-frequency explorer</h2><p class="sub">Illustrative sample of 200 fish. Move the length-at-capture threshold to explore size structure.</p>
+    <label for="lc">Length at capture (Lc): <span id="lcVal">25</span> cm</label><input id="lc" type="range" min="10" max="45" step="1" value="25">
+    <label for="lm">Length at maturity (Lm): <span id="lmVal">30</span> cm</label><input id="lm" type="range" min="15" max="45" step="1" value="30">
+    <div id="lengthStatus" class="status warn">Interpret the proportion caught below maturity.</div>
+    <p class="sub">A length-frequency distribution can help identify recruitment patterns, size composition and potential capture of immature fish.</p>
+   </div>
+   <div class="card span-7">
+    <h2>Simulated length distribution</h2>
+    <canvas id="lengthChart" width="750" height="300" aria-label="Length frequency chart"></canvas>
+    <div class="chart-legend"><span><i class="dot" style="background:#176b87"></i>Number of fish</span><span><i class="dot" style="background:#c94c4c"></i>Length at maturity (Lm)</span><span><i class="dot" style="background:#f4b942"></i>Length at capture (Lc)</span></div>
+   </div>
+   <div class="card span-12">
+    <h2>Key length-based terms</h2>
+    <table><tr><th>Term</th><th>Meaning</th><th>Why it matters</th></tr>
+    <tr><td><b>L<sub>c</sub></b></td><td>Length at first capture / selectivity midpoint, depending on method.</td><td>Describes the size at which fish become vulnerable to fishing gear.</td></tr>
+    <tr><td><b>L<sub>m</sub></b></td><td>Length at sexual maturity.</td><td>Helps evaluate whether fish can reproduce before capture.</td></tr>
+    <tr><td><b>L<sub>∞</sub></b></td><td>Asymptotic length in the von Bertalanffy growth model.</td><td>Describes the theoretical mean length approached with age.</td></tr>
+    <tr><td><b>K</b></td><td>Growth coefficient in the von Bertalanffy model.</td><td>Describes how quickly length approaches L∞.</td></tr></table>
+   </div>
+  </div>
+ </section>
+
+ <section id="reference" class="panel">
+  <div class="grid">
+   <div class="card span-6">
+    <h2>Biological reference points</h2>
+    <p>Reference points are benchmarks used to interpret fishing pressure and stock productivity. Their definitions and suitable values depend on the assessment model and species.</p>
+    <div class="formula"><b>F<sub>MSY</sub></b> — fishing mortality associated with maximum sustainable yield in a specified model.</div>
+    <div class="formula"><b>B<sub>MSY</sub></b> — biomass associated with maximum sustainable yield.</div>
+    <div class="formula"><b>SPR</b> = spawning output per recruit under fishing ÷ spawning output per recruit without fishing.</div>
+   </div>
+   <div class="card span-6">
+    <h2>Explore an illustrative SPR</h2><p class="sub">Move the slider. The thresholds shown are teaching examples only, not universal limits.</p>
+    <label for="spr">Spawning potential ratio (SPR): <span id="sprVal">35</span>%</label><input id="spr" type="range" min="5" max="100" step="1" value="35">
+    <div class="metrics" style="grid-template-columns:1fr 1fr">
+     <div class="metric"><small>SPR value</small><strong id="sprMetric">35%</strong><em>Illustrative</em></div>
+     <div class="metric"><small>Remaining</small><strong id="sprRemaining">35%</strong><em>Of unfished spawning potential</em></div>
+    </div>
+    <div id="sprStatus" class="status warn">Interpret with species-specific reference points and model context.</div>
+    <p class="sub">SPR is a per-recruit measure. It is not the same as total spawning-stock biomass or the proportion of mature individuals in the population.</p>
+   </div>
+   <div class="card span-12">
+    <h2>How to interpret stock status</h2>
+    <table><tr><th>Indicator</th><th>Question answered</th><th>Important caution</th></tr>
+    <tr><td>Biomass relative to BMSY</td><td>Is stock biomass above or below the biomass benchmark?</td><td>Requires an appropriate biomass estimate and reference point.</td></tr>
+    <tr><td>Fishing mortality relative to FMSY</td><td>Is current fishing pressure above or below the benchmark?</td><td>F estimates depend on data and model assumptions.</td></tr>
+    <tr><td>SPR</td><td>How much spawning output per recruit remains under fishing?</td><td>Thresholds vary; do not apply one value to every species.</td></tr>
+    <tr><td>Length at capture vs maturity</td><td>Are fish commonly caught before maturity?</td><td>Gear selectivity and maturity schedules vary by sex, area and season.</td></tr></table>
+   </div>
+   <div class="card span-12">
+    <h2>From assessment to management</h2>
+    <p>Assessment results can inform management options such as effort controls, catch limits, minimum legal sizes, gear modifications, seasonal closures and protection of nursery or spawning habitats. The final decision should also consider uncertainty, livelihoods, compliance and ecosystem effects.</p>
+   </div>
+  </div>
+ </section>
+</main>
+<footer>Fisheries Stock Assessment · Interactive educational demonstration · Hypothetical data only</footer>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab));
+ if(btn.dataset.tab==='production')runBiomass(); if(btn.dataset.tab==='length')drawLength(); 
+}));
+const explanations={
+ catch:'Catch is the amount of fish removed by fishing over a period. It is often reported by species, gear, area and time.',
+ effort:'Effort describes fishing activity, such as vessel-days, net length, trap-days or trawling hours. Catch interpreted alongside effort is more informative than catch alone.',
+ length:'Length-frequency data describe how many sampled fish fall into each size class. They can support growth, mortality, recruitment and selectivity analyses.',
+ biology:'Biological information includes growth, natural mortality, maturity, fecundity and the length–weight relationship. These parameters help describe population productivity.',
+ cpue:'CPUE = catch ÷ fishing effort. It is often used as an abundance index, but changes in catchability, gear, targeting and fishing location can affect interpretation.'
+};
+$('dataType').addEventListener('change',()=>{$('dataExplanation').textContent=explanations[$('dataType').value]});
+
+function canvasSetup(id){const c=$(id),ctx=c.getContext('2d');const dpr=window.devicePixelRatio||1;const w=c.clientWidth||600,h=260;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h};}
+function drawLineChart(id,values,benchmark){
+ const {ctx,w,h}=canvasSetup(id),L=48,R=14,T=15,B=32,plotW=w-L-R,plotH=h-T-B;
+ ctx.clearRect(0,0,w,h);let max=Math.max(...values,benchmark)*1.12;max=Math.max(max,1);
+ ctx.font='11px Arial';ctx.fillStyle='#617786';ctx.strokeStyle='#e3ecef';ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){let y=T+plotH*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText((max*(1-i/4)).toFixed(0),7,y+4);}
+ if(benchmark!==null){let y=T+plotH*(1-benchmark/max);ctx.strokeStyle='#f4b942';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.setLineDash([]);}
+ ctx.strokeStyle='#20a39e';ctx.lineWidth=3;ctx.beginPath();values.forEach((v,i)=>{let x=L+plotW*i/(values.length-1),y=T+plotH*(1-v/max);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ values.forEach((v,i)=>{let x=L+plotW*i/(values.length-1),y=T+plotH*(1-v/max);ctx.fillStyle='#20a39e';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();});
+ ctx.fillStyle='#617786';ctx.fillText('Year',w/2-12,h-7);ctx.fillText('0',L-3,h-10);ctx.fillText('20',w-R-12,h-10);
+}
+let biomass=[];
+function runBiomass(){
+ const r=+$('r').value,k=+$('k').value,c=+$('catch').value,start=Math.min(+$('initial').value,k*1.5);
+ $('rVal').textContent=r.toFixed(2);$('kVal').textContent=k.toLocaleString();$('catchVal').textContent=c;$('initialVal').textContent=start;
+ biomass=[start];for(let t=0;t<20;t++){let b=biomass[t],next=b+r*b*(1-b/k)-c;biomass.push(Math.max(0,Math.min(k*2,next)));}
+ drawLineChart('biomassChart',biomass,k/2);
+ const final=biomass[20],bmsy=k/2,msy=r*k/4;
+ let cls=final<bmsy*.7?'bad':final<bmsy?'warn':'good';
+ $('modelStatus').className='status '+cls;
+ $('modelStatus').textContent=`After 20 years: biomass ≈ ${final.toFixed(0)} t. BMSY = ${bmsy.toFixed(0)} t; model MSY = ${msy.toFixed(0)} t/year. ${final<bmsy?'Projected biomass is below BMSY in this simulation.':'Projected biomass is at or above BMSY in this simulation.'}`;
+}
+['r','k','catch','initial'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='r')$('rVal').textContent=(+$('r').value).toFixed(2);if(id==='k')$('kVal').textContent=(+$('k').value).toLocaleString();if(id==='catch')$('catchVal').textContent=$('catch').value;if(id==='initial')$('initialVal').textContent=$('initial').value;}));
+$('runModel').addEventListener('click',runBiomass);
+$('resetModel').addEventListener('click',()=>{[['r',.6],['k',1000],['catch',180],['initial',800]].forEach(([id,v])=>$(id).value=v);runBiomass();});
+function drawLength(){
+ const {ctx,w,h}=canvasSetup('lengthChart'),L=45,R=15,T=18,B=35,pw=w-L-R,ph=h-T-B;
+ ctx.clearRect(0,0,w,h);const bins=Array.from({length:12},(_,i)=>12+i*3),counts=bins.map(x=>Math.round(200*Math.exp(-Math.pow((x-29)/10,2)/2)/2.5));
+ const max=Math.max(...counts)*1.15;ctx.font='11px Arial';ctx.fillStyle='#617786';ctx.strokeStyle='#e5edef';
+ for(let i=0;i<=4;i++){let y=T+ph*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText(Math.round(max*(1-i/4)),5,y+4);}
+ let barW=pw/bins.length*.68;bins.forEach((v,i)=>{let x=L+pw*(i+.5)/bins.length,y=T+ph*(1-counts[i]/max);ctx.fillStyle='#176b87';ctx.fillRect(x-barW/2,y,barW,T+ph-y);ctx.fillStyle='#617786';ctx.fillText(v,x-7,h-15);});
+ let lc=+$('lc').value,lm=+$('lm').value;function mark(v,color,label){let x=L+pw*(v-10)/36;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label,x+3,T+12);}
+ mark(lm,'#c94c4c','Lm');mark(lc,'#f4b942','Lc');
+ let immature=counts.filter((_,i)=>bins[i]<lm).reduce((a,b)=>a+b,0),total=counts.reduce((a,b)=>a+b,0),pct=100*immature/total;
+ $('lcVal').textContent=lc;$('lmVal').textContent=lm;
+ let cls=lc<lm?'warn':'good';$('lengthStatus').className='status '+cls;
+ $('lengthStatus').textContent=`In this illustrative sample, about ${pct.toFixed(0)}% of fish fall below Lm. Lc is ${lc<lm?'below':'at or above'} Lm. This is a size-structure illustration, not a full selectivity or maturity analysis.`;
+}
+['lc','lm'].forEach(id=>$(id).addEventListener('input',drawLength));
+function updateSPR(){let v=+$('spr').value;$('sprVal').textContent=v;$('sprMetric').textContent=v+'%';$('sprRemaining').textContent=v+'%';let cls=v<20?'bad':v<40?'warn':'good';$('sprStatus').className='status '+cls;$('sprStatus').textContent=v<20?'Low illustrative SPR: spawning output per recruit is substantially reduced relative to the unfished level.':v<40?'Intermediate illustrative SPR: interpret against a suitable, species- and fishery-specific reference point.':'Higher illustrative SPR: a larger share of unfished spawning output per recruit remains. These bands are for teaching only.';}
+$('spr').addEventListener('input',updateSPR);
+window.addEventListener('resize',()=>{if($('production').classList.contains('active'))runBiomass();if($('length').classList.contains('active'))drawLength();});
+runBiomass();drawLength();updateSPR();
+</script>
+</body>
+</html>
